@@ -1,6 +1,6 @@
 using JuliaSyntax: JuliaSyntax, SyntaxNode, children, is_leaf, sourcetext, kind, @K_str
 using TypedSyntax: TypedSyntax, TypedSyntaxNode
-using Dates, InteractiveUtils, Test
+using Dates, InteractiveUtils, SnoopCompileCore, Test
 using Core.Compiler: widenconst
 using Core: Const # print it as Const, not Core.Const
 
@@ -10,6 +10,17 @@ has_name_typ(node, name::Symbol, @nospecialize(T)) = kind(node) == K"Identifier"
 has_name_notyp(node, name::Symbol) = has_name_typ(node, name, nothing)
 
 include("test_module.jl")
+
+struct InvalidationProbeZero <: Number end
+
+@testset "source mapping invalidation" begin
+    TypedSyntaxNode(TSN.simplef, Tuple{Float32, Int32})
+    invalidations = @snoop_invalidations @eval Base.promote_rule(::Type{<:Number}, ::Type{InvalidationProbeZero}) = InvalidationProbeZero
+    instances = filter(x -> x isa Core.MethodInstance, invalidations.logmeths)
+    @test any(mi -> mi.def isa Method && mi.def.name === :promote_type, instances)
+    @test !any(mi -> mi.def isa Method && mi.def.module === TypedSyntax &&
+                     (mi.def.name === :map_ssas_to_source || startswith(string(mi.def.name), "#append_targets_for_line!")), instances)
+end
 
 @testset "TypedSyntax.jl" begin
     specializations(m::Method) = isdefined(Base, :specializations) ? Base.specializations(m) : m.specializations
