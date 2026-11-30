@@ -519,7 +519,7 @@ function map_ssas_to_source(src::CodeInfo, mi::MethodInstance, rootnode::SyntaxN
         stop = getnextline(lt, j, Δline) - 1
         linerange = start : stop
         for t in targets
-            source_line(t) ∈ linerange && push!(mapped, t)
+            source_line(t::MaybeTypedSyntaxNode) ∈ linerange && push!(mapped, t)
         end
         return mapped
     end
