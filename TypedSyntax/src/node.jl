@@ -497,6 +497,7 @@ function map_ssas_to_source(src::CodeInfo, mi::MethodInstance, rootnode::SyntaxN
 
     used = BitSet()
     for (i, stmt) in enumerate(src.code)
+        isa(stmt, Core.Const) && (stmt = stmt.val)   # inference wraps unreachable statements in `Const`
         Core.Compiler.scan_ssa_use!(push!, used, stmt)
         if isa(stmt, Core.ReturnNode) && isdefined(stmt, :val)
             val = stmt.val

@@ -249,6 +249,8 @@ end
 
 f597(var"#"::Int) = 1
 
+f716(x::Int, y::Nothing) = x * y
+
 struct A504{T, N} end
 (A504{T, N} where T)(x::AbstractArray{S, N}) where {S, N} = x
 

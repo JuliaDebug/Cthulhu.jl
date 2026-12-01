@@ -687,6 +687,13 @@ include("test_module.jl")
         printstyled(io, obj; hide_type_stable=false)
     end
 
+    # issue 716: a call that never returns is followed by a `Const`-wrapped statement
+    src, rt = only(code_typed(TSN.f716, (Int, Nothing); optimize=false))
+    @test src.code[3] isa Const
+    mi = Base.specialize_method(only(methods(TSN.f716)), Tuple{typeof(TSN.f716), Int, Nothing}, Core.svec())
+    _, mappings = TypedSyntax.tsn_and_mappings(mi, src, rt)
+    @test sourcetext.(mappings[2]) == ["x * y"]
+
     # issue 597
     tsn = TypedSyntaxNode(TSN.f597, (Int,))
     @test_nowarn str = sprint(tsn; context=:color=>false) do io, obj
