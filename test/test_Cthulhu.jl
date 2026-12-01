@@ -332,6 +332,16 @@ struct SingletonPureCallable{N} end
     @test Cthulhu.get_effects(c2) |> CC.is_foldable_nothrow
 end
 
+@testset "VirtualMethodMatchInfo" begin
+    # `applicable` is folded by inference and records a `VirtualMethodMatchInfo`, but nothing is called
+    for optimize in (false, true)
+        callsites = find_callsites_by_ftt((Float64,); optimize) do x
+            applicable(sin, x)
+        end
+        @test isempty(callsites)
+    end
+end
+
 @testset "ReturnTypeCallInfo" begin
     only_ints(::Integer) = 1
 

@@ -286,6 +286,9 @@ function process_info(provider::AbstractProvider, result::LookupResult, @nospeci
         callinfos = process_info(provider, result, info.info, Any[argtypes[2]], task_rt, nothing, nothing)
         # only calls we can descend into (`descend!` requires a `CodeInstance`)
         return CallInfo[TaskCallInfo(ci) for ci in callinfos if !(ci isa RTCallInfo || ci isa PureCallInfo)]
+    elseif isdefined(CC, :VirtualMethodMatchInfo) && isa(info, CC.VirtualMethodMatchInfo)
+        # an `applicable` query only inspects the method table, nothing is called
+        return CallInfo[]
     elseif isa(info, CC.FinalizerInfo)
         # TODO: Add ability to descend into finalizers at creation site
         return CallInfo[]
