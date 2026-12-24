@@ -419,6 +419,15 @@ let callsites = find_callsites_by_ftt(ftask, Tuple{})
     @test occursin("= task < #", String(take!(io)))
 end
 
+toomany(::Int8) = 1
+toomany(::Int16) = 2
+toomany(::Int32) = 3
+toomany(::Int64) = 4
+@testset "Too many methods" begin
+    callsites = find_callsites_by_ftt(x -> toomany(x), (Any,); optimize=false)
+    @test only(callsites).info isa Cthulhu.RTCallInfo
+end
+
 invoke_call(::Integer) = :Integer
 invoke_call(::Int)     = :Int
 invoke_constcall(a::Any,    c::Bool) = c ? Any : :any
