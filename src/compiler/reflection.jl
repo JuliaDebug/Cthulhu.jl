@@ -301,7 +301,7 @@ function process_info(provider::AbstractProvider, result::LookupResult, @nospeci
             vmi = FailedCallInfo(sig, Union{})
         end
         return CallInfo[ReturnTypeCallInfo(vmi)]
-    elseif info == NoCallInfo()
+    elseif info == NoCallInfo() || isa(info, CC.FailedMethodMatch)
         f = unwrapconst(argtypes[1])
         isa(f, Core.Builtin) && return CallInfo[]
         return CallInfo[RTCallInfo(f, argtypes[2:end], rt, exct)]
